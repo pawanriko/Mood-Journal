@@ -328,13 +328,28 @@ body {
 
   .topbar-wordmark {
     font-family: var(--font-sans);
-    font-size: clamp(1.35rem, 1rem + 1.2vw, 1.75rem);
-    font-weight: 800;
+    /* heading-5 scale step, not a fluid clamp: the wordmark is a fixed
+       brand size, so it stays on the type scale at every viewport. */
+    font-size: 1.5rem;
+    font-weight: 700;
     line-height: 1.1;
     letter-spacing: -0.01em;
     color: var(--text);
     text-decoration: none;
     white-space: nowrap;
+  }
+  /* Login page backdrop: same soft ambient blobs as the app shell,
+     so the auth screen is not a flat dead surface. (The class is
+     applied in Auth.tsx; previously it had no rule at all.) */
+  .auth-bg {
+    background:
+      radial-gradient(420px 420px at 85% -10%, rgba(0, 0, 0, 0.06), transparent 70%),
+      radial-gradient(360px 360px at -10% 110%, rgba(0, 0, 0, 0.04), transparent 70%);
+  }
+  .dark .auth-bg {
+    background:
+      radial-gradient(420px 420px at 85% -10%, rgba(255, 255, 255, 0.07), transparent 70%),
+      radial-gradient(360px 360px at -10% 110%, rgba(255, 255, 255, 0.05), transparent 70%);
   }
   .topbar-nav {
     scrollbar-width: none;

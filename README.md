@@ -41,7 +41,7 @@ Django backend (see `frontend/vite.config.ts`).
 ## API summary
 
 All endpoints except the auth ones require a logged-in session
-(anonymous requests get 401).
+(anonymous requests get 403).
 
 | Method | Path | Description |
 | ------ | ---- | ----------- |

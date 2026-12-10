@@ -79,7 +79,6 @@ export function Layout() {
                 className={({ isActive }) =>
                   `topbar-nav-link nav-link ${isActive ? 'active' : ''}`
                 }
-                aria-current={undefined}
               >
                 <Icon size={18} aria-hidden="true" />
                 {label}
@@ -187,7 +186,7 @@ export function Layout() {
               to={to}
               end={end}
               className={({ isActive }) =>
-                `flex flex-col items-center gap-0.5 py-2.5 text-[11px] font-medium ${
+                `flex flex-col items-center gap-0.5 py-2.5 text-xs font-medium ${
                   isActive ? 'text-[var(--text)]' : 'text-[var(--muted)]'
                 }`
               }

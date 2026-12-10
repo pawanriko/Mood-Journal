@@ -112,7 +112,7 @@ export function DashboardPage() {
               {weekCount} / 7 days logged
             </span>
           </div>
-          <div className="grid grid-cols-7 gap-1.5 sm:gap-2">
+          <div className="grid grid-cols-7 gap-2">
             {weekDays.map((d, i) => {
               const key = toDateString(d);
               const entry = entriesByDate.get(key);
@@ -120,7 +120,7 @@ export function DashboardPage() {
               return (
                 <div
                   key={key}
-                  className={`week-pop flex flex-col items-center gap-1.5 rounded-xl border px-1 py-2.5 ${
+                  className={`week-pop flex flex-col items-center gap-2 rounded-xl border px-1 py-2.5 ${
                     isToday ? 'border-[var(--accent)]' : 'border-[var(--border)]'
                   }`}
                   style={{

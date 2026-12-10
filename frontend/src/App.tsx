@@ -5,7 +5,7 @@ import { AuthProvider, useAuth } from './lib/auth';
 import { ThemeProvider } from './lib/theme';
 import { CursorGlow } from './components/CursorGlow';
 import { Layout } from './components/Layout';
-import { Spinner } from './components/ui';
+import { Skeleton } from './components/ui';
 import { LoginPage } from './pages/Auth';
 import { NotFoundPage } from './pages/NotFound';
 import { DashboardPage } from './pages/Dashboard';
@@ -16,9 +16,13 @@ import { StatsPage } from './pages/Stats';
 function RequireAuth({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
   if (loading) {
+    // Skeleton shaped like the app shell, never a circular spinner.
     return (
-      <div className="flex min-h-screen items-center justify-center">
-        <Spinner label="Checking your session…" />
+      <div className="mx-auto w-full max-w-5xl px-4 py-6" aria-label="Loading">
+        <Skeleton className="mb-6 h-12 w-full" />
+        <Skeleton className="mb-4 h-16 w-full" />
+        <Skeleton className="mb-4 h-24 w-full" />
+        <Skeleton className="h-10 w-32" />
       </div>
     );
   }
