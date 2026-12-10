@@ -1,7 +1,7 @@
 import { MOODS, moodLabel } from '../lib/moods';
 
-/** Five mood choices. The selected one is solid accent with the label
- *  in the accent text colour; the rest are hollow glass buttons. */
+/** Five mood choices. The selected one is a solid ink pill with the
+ *  label in the accent text colour; the rest are hollow glass tiles. */
 export function MoodPicker({
   value,
   onChange,
@@ -10,7 +10,7 @@ export function MoodPicker({
   onChange: (mood: number) => void;
 }) {
   return (
-    <div className="blur-siblings grid grid-cols-5 gap-2" role="radiogroup" aria-label="How are you feeling today">
+    <div className="grid grid-cols-5 gap-2" role="radiogroup" aria-label="How are you feeling today">
       {MOODS.map((m) => {
         const selected = value === m.value;
         return (
@@ -21,8 +21,8 @@ export function MoodPicker({
             aria-checked={selected}
             aria-label={m.label}
             onClick={() => onChange(m.value)}
-            className={`flex flex-col items-center gap-2 rounded-lg border px-2 py-3 transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] hover:-translate-y-0.5 active:scale-[0.96] ${
-              selected ? 'mood-pop' : ''
+            className={`flex flex-col items-center gap-2 rounded-xl border px-2 py-3 transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] hover:-translate-y-0.5 active:scale-[0.96] ${
+              selected ? 'mood-pop' : 'glass-soft'
             }`}
             style={{
               background: selected ? 'var(--accent)' : 'var(--surface)',

@@ -4,7 +4,7 @@ import { PencilSimple, Trash } from '@phosphor-icons/react';
 import { api, ApiError } from '../lib/api';
 import type { Entry } from '../lib/types';
 import { formatShortDate } from '../lib/moods';
-import { ConfirmDialog, Modal } from './ui';
+import { ConfirmDialog, Modal, PASTELS, pastelWash } from './ui';
 import { MoodLabel } from './MoodPicker';
 import { EntryForm } from './EntryForm';
 
@@ -33,11 +33,12 @@ export function EntryCard({ entry }: { entry: Entry }) {
   });
 
   return (
-    <article className="card liquid-card card-hover p-4">
+    <article className="card card-hover relative p-4">
+      <span className="washi" aria-hidden="true" />
       <div className="flex items-start justify-between gap-4">
         <div className="flex flex-col gap-1">
           <MoodLabel mood={entry.mood} />
-          <p className="caption-1" style={{ color: 'var(--muted)' }}>
+          <p className="font-hand text-lg leading-6" style={{ color: 'var(--muted)' }}>
             {formatShortDate(entry.date)}
           </p>
         </div>
@@ -63,12 +64,19 @@ export function EntryCard({ entry }: { entry: Entry }) {
         </div>
       </div>
 
-      {entry.note ? <p className="body-3 mt-4">{entry.note}</p> : null}
+      {entry.note ? <p className="body-3 ruled mt-4">{entry.note}</p> : null}
 
       {entry.tags.length > 0 ? (
         <div className="mt-4 flex flex-wrap gap-2">
-          {entry.tags.map((tag) => (
-            <span key={tag} className="badge badge-grey">
+          {entry.tags.map((tag, i) => (
+            <span
+              key={tag}
+              className="badge"
+              style={{
+                background: pastelWash(PASTELS[i % PASTELS.length]),
+                color: 'var(--text)',
+              }}
+            >
               {tag}
             </span>
           ))}

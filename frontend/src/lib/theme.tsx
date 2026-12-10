@@ -1,5 +1,11 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
+import {
+  COLOR_THEME_STORAGE_KEY,
+  DEFAULT_COLOR_THEME,
+  colorThemeById,
+} from './themes';
+import type { ColorThemeId } from './themes';
 
 type Theme = 'light' | 'dark';
 
@@ -15,9 +21,18 @@ interface ThemeCtx {
   /** Toggle with the click point so the ink can start at the button,
    *  like the reel: the splash grows out of the toggle. */
   toggle: (x?: number, y?: number) => void;
+  /** Colour theme from the picker (pink, grey, green, orange, beige,
+   *  blue, white). Persists in localStorage; default Light Pink. */
+  colorTheme: ColorThemeId;
+  setColorTheme: (id: ColorThemeId) => void;
 }
 
-const ThemeContext = createContext<ThemeCtx>({ theme: 'light', toggle: () => {} });
+const ThemeContext = createContext<ThemeCtx>({
+  theme: 'light',
+  toggle: () => {},
+  colorTheme: DEFAULT_COLOR_THEME,
+  setColorTheme: () => {},
+});
 
 function initialTheme(): Theme {
   try {
@@ -27,6 +42,16 @@ function initialTheme(): Theme {
   } catch {
     return 'light';
   }
+}
+
+function initialColorTheme(): ColorThemeId {
+  try {
+    const saved = localStorage.getItem(COLOR_THEME_STORAGE_KEY);
+    if (saved) return colorThemeById(saved).id;
+  } catch {
+    // storage unavailable — fall through to the default
+  }
+  return DEFAULT_COLOR_THEME;
 }
 
 const DROPLETS = [
@@ -45,7 +70,16 @@ const DROPLETS = [
  *  theme's colour, the theme swaps underneath, then it retreats. */
 function InkOverlay({ ink }: { ink: InkState }) {
   const isDark = ink.target === 'dark';
-  const bg = isDark ? '#000000' : '#faf8f3';
+  const theme = colorThemeById(
+    (() => {
+      try {
+        return localStorage.getItem(COLOR_THEME_STORAGE_KEY) ?? DEFAULT_COLOR_THEME;
+      } catch {
+        return DEFAULT_COLOR_THEME;
+      }
+    })(),
+  );
+  const bg = isDark ? theme.dark.bg : theme.light.bg;
   return (
     <div
       aria-hidden="true"
@@ -84,6 +118,7 @@ function InkOverlay({ ink }: { ink: InkState }) {
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState<Theme>(initialTheme);
+  const [colorTheme, setColorThemeState] = useState<ColorThemeId>(initialColorTheme);
   const [ink, setInk] = useState<InkState | null>(null);
   const timers = useRef<number[]>([]);
 
@@ -95,6 +130,19 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       // storage unavailable — theme still applies for this session
     }
   }, [theme]);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = colorTheme;
+    try {
+      localStorage.setItem(COLOR_THEME_STORAGE_KEY, colorTheme);
+    } catch {
+      // storage unavailable — theme still applies for this session
+    }
+  }, [colorTheme]);
+
+  function setColorTheme(id: ColorThemeId) {
+    setColorThemeState(colorThemeById(id).id);
+  }
 
   useEffect(() => () => timers.current.forEach((t) => window.clearTimeout(t)), []);
 
@@ -122,7 +170,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <ThemeContext.Provider value={{ theme, toggle }}>
+    <ThemeContext.Provider value={{ theme, toggle, colorTheme, setColorTheme }}>
       {children}
       {ink ? <InkOverlay ink={ink} /> : null}
     </ThemeContext.Provider>

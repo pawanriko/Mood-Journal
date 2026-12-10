@@ -87,7 +87,7 @@ export function EntryForm({
         </label>
         <textarea
           id={`note-${date}`}
-          className="input min-h-24 resize-y"
+          className="input note-lines min-h-24 resize-y"
           value={note}
           maxLength={500}
           rows={3}

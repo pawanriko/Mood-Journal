@@ -1,5 +1,6 @@
-/** Mood scale, 1 to 5. Moods are shown with monochrome cues only: the
- *  label plus filled vs outline dots. Never colour code a mood. */
+/** Mood scale, 1 to 5. Moods are shown with ink cues only: the
+ *  label plus filled vs outline dots in the journal's ink accent.
+ *  Never colour code a mood. */
 export const MOODS = [
   { value: 1, label: 'Awful' },
   { value: 2, label: 'Low' },

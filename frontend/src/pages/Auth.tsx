@@ -57,14 +57,15 @@ export function LoginPage() {
     <div className="auth-bg flex min-h-screen items-center justify-center px-4 py-8">
       <div className="anim-page w-full max-w-md">
         <div className="mb-6 flex flex-col items-center gap-2 text-center">
-          <Smiley size={40} weight="fill" aria-hidden="true" />
+          <Smiley size={40} weight="fill" aria-hidden="true" style={{ color: 'var(--accent)' }} />
           <h1 className="heading-4 hero-text">Mood Journal</h1>
           <p className="body-3" style={{ color: 'var(--muted)' }}>
             One small entry a day, kept just for you.
           </p>
         </div>
 
-        <div className="card p-6">
+        <div className="card relative p-6">
+          <span className="washi" aria-hidden="true" />
           <div className="mb-6 grid grid-cols-2 gap-2" role="tablist" aria-label="Sign in or create an account">
             <button
               type="button"

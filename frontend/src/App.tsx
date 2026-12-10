@@ -3,7 +3,6 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { queryClient } from './lib/queryClient';
 import { AuthProvider, useAuth } from './lib/auth';
 import { ThemeProvider } from './lib/theme';
-import { CursorGlow } from './components/CursorGlow';
 import { Layout } from './components/Layout';
 import { Skeleton } from './components/ui';
 import { LoginPage } from './pages/Auth';
@@ -33,7 +32,6 @@ function RequireAuth({ children }: { children: React.ReactNode }) {
 export default function App() {
   return (
     <ThemeProvider>
-      <CursorGlow />
       <AuthProvider>
         <QueryClientProvider client={queryClient}>
           <BrowserRouter>

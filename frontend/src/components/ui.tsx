@@ -2,6 +2,21 @@ import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { X } from '@phosphor-icons/react';
 
+/** The four Intelly pastels, for small accent washes only: stat tiles,
+ *  tag pills, the calendar's today wash. Pastel never carries meaning
+ *  and never becomes the page colour. */
+export const PASTELS = [
+  'var(--pastel-1)',
+  'var(--pastel-2)',
+  'var(--pastel-3)',
+  'var(--pastel-4)',
+] as const;
+
+/** A pastel washed over the card surface, at the theme's strength. */
+export function pastelWash(pastel: string): string {
+  return `color-mix(in srgb, ${pastel} var(--pastel-strength), var(--surface))`;
+}
+
 /** Scroll reveal: fades + rises in when the element enters the
  *  viewport. Falls back to visible immediately if the observer
  *  is unavailable or motion is reduced. */
@@ -178,8 +193,9 @@ export function ConfirmDialog({
   );
 }
 
-/** Five dots, filled up to the mood value. The monochrome way to show
- *  a mood: solid vs hollow, plus the label next to it. */
+/** Five dots, filled up to the mood value. The ink way to show
+ *  a mood: solid ink vs hollow, plus the label next to it. Never
+ *  colour code a mood. */
 export function MoodDots({ mood, size = 8 }: { mood: number; size?: number }) {
   return (
     <span className="inline-flex items-center gap-1" aria-hidden="true">

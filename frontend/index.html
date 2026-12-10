@@ -6,20 +6,35 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="Mood Journal — one small entry a day, with your history, calendar and streaks in one plain black and white place."
+      content="Mood Journal — one small entry a day, with your history, calendar and streaks in a widget glass journal. Pick from seven colour themes."
     />
-    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#fbeef2" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#221416" media="(prefers-color-scheme: dark)" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Mood Journal" />
     <meta
       property="og:description"
-      content="One small entry a day, with your history, calendar and streaks in one plain black and white place."
+      content="One small entry a day, with your history, calendar and streaks in a widget glass journal."
     />
     <meta property="og:image" content="/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <title>Mood Journal</title>
+    <script>
+      /* Apply the saved colour theme + dark mode before first paint,
+         so the app never flashes the wrong theme. Mirrors lib/theme. */
+      try {
+        document.documentElement.dataset.theme =
+          localStorage.getItem('mj-color-theme') || 'pink';
+        if (
+          localStorage.getItem('mj-theme') === 'dark' ||
+          (!localStorage.getItem('mj-theme') &&
+            window.matchMedia('(prefers-color-scheme: dark)').matches)
+        ) {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

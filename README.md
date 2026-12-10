@@ -6,9 +6,15 @@ and simple stats.
 
 Stack: Django 5.2 + Django REST Framework backend, React + TypeScript
 + Vite frontend — the same stack as the Personal Finance Dashboard.
-Design is black & white only, glossy/blurry glass UI (see the
-frontend). Auth is Django session auth + CSRF; no tokens in browser
-storage.
+Design is a widget glass journal: cream paper with a fine grid, translucent
+glassy cards, black pill buttons, and a theme picker with seven colour themes
+(Light Pink, Grey, Green, Orange, Beige, Light Blue, Plain White), each with
+its own dark mode. Pastel (yellow / pink / green / blue) appears only as small
+accent washes on stat tiles, tag pills and the calendar. Headings are a clean
+bold sans (Manrope); Caveat survives only for small handwritten accents, with
+ruled lines and washi-tape details keeping the journal feel. Auth is Django
+session auth + CSRF; no tokens in browser storage. The colour theme choice
+persists in localStorage (`mj-color-theme`, default Light Pink).
 
 ## Run the backend
 

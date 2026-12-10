@@ -8,7 +8,7 @@ import { fetchAll } from '../lib/api';
 import { monthString, moodLabel, todayString, toDateString } from '../lib/moods';
 import { EntryForm } from '../components/EntryForm';
 import { EntryCard } from '../components/EntryCard';
-import { EmptyState, ErrorBanner, Reveal, Skeleton } from '../components/ui';
+import { EmptyState, ErrorBanner, PASTELS, Reveal, Skeleton, pastelWash } from '../components/ui';
 import { MoodLabel } from '../components/MoodPicker';
 
 function StatCard({
@@ -16,14 +16,19 @@ function StatCard({
   value,
   hint,
   delay,
+  tint,
 }: {
   label: string;
   value: string;
   hint: string;
   delay: string;
+  tint: string;
 }) {
   return (
-    <div className="card liquid-card anim-stagger p-4" style={{ animationDelay: delay }}>
+    <div
+      className="card anim-stagger p-4"
+      style={{ animationDelay: delay, background: pastelWash(tint) }}
+    >
       <p className="caption-1" style={{ color: 'var(--muted)' }}>{label}</p>
       <p className="heading-4 mt-2">{value}</p>
       <p className="caption-2 mt-1" style={{ color: 'var(--muted)' }}>{hint}</p>
@@ -90,7 +95,10 @@ export function DashboardPage() {
       <Reveal>
         <section className="max-w-[680px]">
           <p className="caption-1" style={{ color: 'var(--muted)' }}>
-            Small steps, big results · {dateLine}
+            Small steps, big results ·{' '}
+            <span className="font-hand text-base" style={{ color: 'var(--text)' }}>
+              {dateLine}
+            </span>
           </p>
           <h1 className="heading-3 hero-text mt-1">
             {greeting}, Pawan.
@@ -105,7 +113,8 @@ export function DashboardPage() {
 
       {/* This week, like the planner screens: Mon–Sun, today filled in. */}
       <Reveal delay="60ms">
-        <section className="card liquid-card p-4 sm:p-5" aria-label="This week">
+        <section className="card p-4 sm:p-5" aria-label="This week">
+          <p className="eyebrow mb-2">Your week</p>
           <div className="mb-3 flex items-center justify-between gap-4">
             <h2 className="title-2">This week</h2>
             <span className="caption-1" style={{ color: 'var(--muted)' }}>
@@ -120,12 +129,10 @@ export function DashboardPage() {
               return (
                 <div
                   key={key}
-                  className={`week-pop flex flex-col items-center gap-2 rounded-xl border px-1 py-2.5 ${
-                    isToday ? 'border-[var(--accent)]' : 'border-[var(--border)]'
-                  }`}
+                  className="week-pop glass-soft flex flex-col items-center gap-2 px-1 py-2.5"
                   style={{
                     ['--d' as string]: `${i * 50}ms`,
-                    background: isToday ? 'var(--accent)' : 'transparent',
+                    background: isToday ? 'var(--accent)' : undefined,
                     color: isToday ? 'var(--on-accent)' : 'var(--text)',
                   }}
                 >
@@ -181,7 +188,8 @@ export function DashboardPage() {
         </section>
       </Reveal>
 
-      <section id="today-entry" className="card liquid-card scroll-mt-24 p-4 sm:p-6" aria-label="Today's mood entry">
+      <section id="today-entry" className="card scroll-mt-24 p-4 sm:p-6" aria-label="Today's mood entry">
+        <span className="washi" aria-hidden="true" />
         {todayQuery.isPending ? (
           <div className="flex flex-col gap-4">
             <Skeleton className="h-16 w-full" />
@@ -206,6 +214,7 @@ export function DashboardPage() {
       </section>
 
       <section aria-label="Your stats at a glance">
+        <p className="eyebrow mb-3">At a glance</p>
         {statsQuery.isPending ? (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <Skeleton className="h-28" />
@@ -218,30 +227,34 @@ export function DashboardPage() {
             onRetry={() => void statsQuery.refetch()}
           />
         ) : stats ? (
-          <div className="blur-siblings lift-on-hover grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <StatCard
               label="Current streak"
               value={`${stats.current_streak} ${stats.current_streak === 1 ? 'day' : 'days'}`}
               hint={stats.current_streak > 0 ? 'Keep it going tomorrow.' : 'Log today to start one.'}
               delay="0ms"
+              tint={PASTELS[0]}
             />
             <StatCard
               label="Total entries"
               value={String(stats.total_entries)}
               hint={`${stats.entries_this_month} this month`}
               delay="60ms"
+              tint={PASTELS[1]}
             />
             <StatCard
               label="Average mood, last 30 days"
               value={avgText}
               hint="Out of 5, across your recent entries."
               delay="120ms"
+              tint={PASTELS[2]}
             />
           </div>
         ) : null}
       </section>
 
       <section aria-label="Recent entries">
+        <p className="eyebrow mb-2">From your journal</p>
         <div className="mb-4 flex items-center justify-between gap-4">
           <h2 className="heading-6">Recent entries</h2>
           <Link to="/history" className="btn btn-ghost btn-sm">
@@ -279,7 +292,7 @@ export function DashboardPage() {
 
       <Reveal delay="80ms">
       <section aria-label="About this journal">
-        <div className="card liquid-card flex flex-col gap-4 p-4 sm:p-6">
+        <div className="card flex flex-col gap-4 p-4 sm:p-6">
           <div className="flex items-center gap-3">
             <span className="stat-icon">
               <Flame size={18} aria-hidden="true" />

@@ -13,6 +13,7 @@ import {
 } from '@phosphor-icons/react';
 import { useAuth } from '../lib/auth';
 import { useTheme } from '../lib/theme';
+import { ThemePicker } from './ThemePicker';
 
 const NAV = [
   { to: '/', label: 'Dashboard', icon: House, end: true },
@@ -49,24 +50,16 @@ export function Layout() {
 
   return (
     <div className="relative flex min-h-screen flex-col">
-      <div className="app-blob app-blob-1" aria-hidden="true" />
-      <div className="app-blob app-blob-2" aria-hidden="true" />
       <a href="#main" className="skip-link">
         Skip to content
       </a>
 
-      <header
-        className="sticky top-0 z-40 border-b"
-        style={{
-          background: 'var(--surface)',
-          backdropFilter: 'blur(18px) saturate(1.4)',
-          WebkitBackdropFilter: 'blur(18px) saturate(1.4)',
-          borderColor: 'var(--border)',
-        }}
-      >
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3">
+      {/* Floating glass pill header (skill B7 nav): a compact bar that
+          floats off the top edge, translucent over a blur. */}
+      <header className="sticky top-3 z-40 px-4">
+        <div className="topbar mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-2">
           <Link to="/" className="topbar-wordmark flex items-center gap-2" aria-label="Mood Journal home">
-            <Smiley size={28} weight="fill" aria-hidden="true" />
+            <Smiley size={24} weight="fill" aria-hidden="true" />
             <span>Mood Journal</span>
           </Link>
 
@@ -92,6 +85,7 @@ export function Layout() {
                 {user.username}
               </span>
             ) : null}
+            <ThemePicker />
             <button
               type="button"
               onClick={(e) => toggle(e.clientX, e.clientY)}
@@ -125,8 +119,7 @@ export function Layout() {
         {menuOpen ? (
           <nav
             aria-label="Mobile navigation"
-            className="anim-page flex flex-col gap-1 border-t px-4 py-3 md:hidden"
-            style={{ borderColor: 'var(--border)' }}
+            className="anim-page card mx-auto mt-2 flex max-w-5xl flex-col gap-1 p-2 md:hidden"
           >
             {NAV.map(({ to, label, icon: Icon, end }, i) => (
               <NavLink
@@ -168,26 +161,21 @@ export function Layout() {
         <Plus size={24} weight="bold" aria-hidden="true" />
       </button>
 
-      {/* Mobile bottom nav, like the planner screens. */}
+      {/* Mobile bottom nav: a floating glass pill. The active tab is
+          a black pill, like the header nav. */}
       <nav
         aria-label="Mobile navigation"
-        className="fixed bottom-0 left-0 right-0 z-40 border-t md:hidden"
-        style={{
-          background: 'var(--surface)',
-          backdropFilter: 'blur(18px) saturate(1.4)',
-          WebkitBackdropFilter: 'blur(18px) saturate(1.4)',
-          borderColor: 'var(--border)',
-        }}
+        className="fixed bottom-3 left-3 right-3 z-40 md:hidden"
       >
-        <div className="mx-auto grid max-w-5xl grid-cols-4">
+        <div className="topbar mx-auto grid max-w-md grid-cols-4 px-2 py-1.5">
           {NAV.map(({ to, label, icon: Icon, end }) => (
             <NavLink
               key={to}
               to={to}
               end={end}
               className={({ isActive }) =>
-                `flex flex-col items-center gap-0.5 py-2.5 text-xs font-medium ${
-                  isActive ? 'text-[var(--text)]' : 'text-[var(--muted)]'
+                `flex flex-col items-center gap-0.5 rounded-full px-2 py-1.5 text-xs font-medium ${
+                  isActive ? 'bg-[var(--accent)] text-[var(--on-accent)]' : 'text-[var(--muted)]'
                 }`
               }
             >

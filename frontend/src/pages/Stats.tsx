@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { api } from '../lib/api';
 import type { Stats } from '../lib/types';
 import { MOODS, moodLabel } from '../lib/moods';
-import { EmptyState, ErrorBanner, Skeleton } from '../components/ui';
+import { EmptyState, ErrorBanner, PASTELS, Skeleton, pastelWash } from '../components/ui';
 import { MoodDots } from '../components/ui';
 
 function StatTile({
@@ -11,14 +11,19 @@ function StatTile({
   value,
   hint,
   delay,
+  tint,
 }: {
   label: string;
   value: string;
   hint: string;
   delay: string;
+  tint: string;
 }) {
   return (
-    <div className="card liquid-card anim-stagger p-4" style={{ animationDelay: delay }}>
+    <div
+      className="card anim-stagger p-4"
+      style={{ animationDelay: delay, background: pastelWash(tint) }}
+    >
       <p className="caption-1" style={{ color: 'var(--muted)' }}>{label}</p>
       <p className="heading-4 mt-2">{value}</p>
       <p className="caption-2 mt-1" style={{ color: 'var(--muted)' }}>{hint}</p>
@@ -77,34 +82,39 @@ export function StatsPage() {
         </div>
       ) : stats ? (
         <>
-          <section aria-label="Overview" className="blur-siblings lift-on-hover grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <section aria-label="Overview" className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <StatTile
               label="Average mood, last 30 days"
               value={avgText}
               hint="Out of 5, across your recent entries."
               delay="0ms"
+              tint={PASTELS[0]}
             />
             <StatTile
               label="Current streak"
               value={`${stats.current_streak} ${stats.current_streak === 1 ? 'day' : 'days'}`}
               hint="One entry a day keeps it going."
               delay="60ms"
+              tint={PASTELS[1]}
             />
             <StatTile
               label="Longest streak"
               value={`${stats.longest_streak} ${stats.longest_streak === 1 ? 'day' : 'days'}`}
               hint="Your best run so far."
               delay="120ms"
+              tint={PASTELS[2]}
             />
             <StatTile
               label="Total entries"
               value={String(stats.total_entries)}
               hint={`${stats.entries_this_week} this week · ${stats.entries_this_month} this month`}
               delay="180ms"
+              tint={PASTELS[3]}
             />
           </section>
 
-          <section className="card liquid-card p-4 sm:p-6" aria-label="Mood distribution">
+          <section className="card p-4 sm:p-6" aria-label="Mood distribution">
+            <p className="eyebrow mb-1">Your patterns</p>
             <h2 className="heading-6 mb-2">Mood distribution</h2>
             <p className="caption-1 mb-6" style={{ color: 'var(--muted)' }}>
               How often each mood shows up across all your entries.

@@ -66,6 +66,7 @@ export function HistoryPage() {
         </div>
       ) : (
         <section aria-label={`Entries from ${monthName}`} className="flex flex-col gap-4">
+          <p className="eyebrow">Your entries</p>
           <p className="caption-1" style={{ color: 'var(--muted)' }}>
             {entries.length} {entries.length === 1 ? 'entry' : 'entries'} in {monthName}
           </p>

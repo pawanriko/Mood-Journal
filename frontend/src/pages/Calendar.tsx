@@ -6,7 +6,7 @@ import { fetchAll } from '../lib/api';
 import type { Entry } from '../lib/types';
 import { formatDate, monthString, moodLabel, toDateString, todayString } from '../lib/moods';
 import { EntryForm } from '../components/EntryForm';
-import { ErrorBanner, Modal, MoodDots, Skeleton } from '../components/ui';
+import { ErrorBanner, Modal, MoodDots, PASTELS, Skeleton, pastelWash } from '../components/ui';
 
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
@@ -67,8 +67,10 @@ export function CalendarPage() {
         </p>
       </section>
 
-      <section className="card liquid-card p-4 sm:p-6" aria-label={`Calendar for ${monthName}`}>
-        <div className="mb-4 flex items-center justify-between gap-4">
+      <section className="card p-4 sm:p-6" aria-label={`Calendar for ${monthName}`}>
+        <div className="mb-4">
+          <p className="eyebrow mb-1">Your month</p>
+          <div className="flex items-center justify-between gap-4">
           <h2 className="heading-6">{monthName}</h2>
           <div className="flex gap-2">
             <button
@@ -98,6 +100,7 @@ export function CalendarPage() {
               <CaretRight size={16} />
             </button>
           </div>
+          </div>
         </div>
 
         {loading ? (
@@ -117,7 +120,7 @@ export function CalendarPage() {
         ) : (
           <div className="grid grid-cols-7 gap-2" role="grid" aria-label={monthName}>
             {WEEKDAYS.map((d) => (
-              <p key={d} className="caption-3 pb-2 text-center" style={{ color: 'var(--muted)' }}>
+              <p key={d} className="font-hand pb-2 text-center text-lg leading-6" style={{ color: 'var(--muted)' }}>
                 {d}
               </p>
             ))}
@@ -139,15 +142,16 @@ export function CalendarPage() {
                   }
                   aria-pressed={isSelected}
                   onClick={() => setSelected(date)}
-                  className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-lg border px-1 py-2 transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] active:scale-[0.98] sm:min-h-20"
+                  className="glass-soft flex min-h-16 flex-col items-center justify-center gap-1 px-1 py-2 transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] active:scale-[0.98] sm:min-h-20"
                   style={{
                     background: isSelected
-                      ? 'var(--accent-soft)'
-                      : mood
-                        ? 'var(--surface)'
-                        : 'transparent',
-                    borderColor: isToday ? 'var(--accent)' : 'var(--border)',
-                    borderWidth: isToday ? 2 : 1,
+                      ? pastelWash(PASTELS[1])
+                      : isToday
+                        ? pastelWash(PASTELS[0])
+                        : undefined,
+                    borderColor:
+                      isSelected || isToday ? 'var(--border-strong)' : undefined,
+                    borderWidth: isSelected || isToday ? 2 : undefined,
                   }}
                 >
                   <span className="button-sm">{dayNum}</span>
@@ -165,8 +169,8 @@ export function CalendarPage() {
         )}
 
         <p className="caption-2 mt-4" style={{ color: 'var(--muted)' }}>
-          Dots show the mood from 1 to 5, filled up to that day's mood. A bold outline marks
-          today.
+          Dots show the mood from 1 to 5, filled up to that day's mood. A yellow
+          wash marks today, a pink wash marks the day you picked.
         </p>
       </section>
 
@@ -181,8 +185,15 @@ export function CalendarPage() {
               {selectedEntry.note ? <p className="body-3">{selectedEntry.note}</p> : null}
               {selectedEntry.tags.length > 0 ? (
                 <div className="flex flex-wrap gap-2">
-                  {selectedEntry.tags.map((tag) => (
-                    <span key={tag} className="badge badge-grey">
+                  {selectedEntry.tags.map((tag, i) => (
+                    <span
+                      key={tag}
+                      className="badge"
+                      style={{
+                        background: pastelWash(PASTELS[i % PASTELS.length]),
+                        color: 'var(--text)',
+                      }}
+                    >
                       {tag}
                     </span>
                   ))}
