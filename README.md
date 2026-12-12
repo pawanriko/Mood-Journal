@@ -11,6 +11,8 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge" alt="MIT License"></a>
 </p>
 
+<img src="screenshots/live.jpg" alt="Mood Journal dashboard — weekly view with today's mood entry logged" width="100%" />
+
 A simple daily mood journal — log one mood (1–5) per day with a short
 note and up to 5 tags, then see your history, a calendar view, streaks
 and simple stats.
