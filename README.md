@@ -11,6 +11,14 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge" alt="MIT License"></a>
 </p>
 
+<p align="center">
+  <img src=".github/images/animated-header.svg" alt="Mood Journal animated banner" width="100%" />
+</p>
+
+<p align="center">
+  <img src=".github/images/typing.svg" alt="Mood Journal rotating taglines" width="620" />
+</p>
+
 <img src="screenshots/live.jpg" alt="Mood Journal dashboard — weekly view with today's mood entry logged" width="100%" />
 
 A simple daily mood journal — log one mood (1–5) per day with a short
@@ -28,6 +36,14 @@ bold sans (Manrope); Caveat survives only for small handwritten accents, with
 ruled lines and washi-tape details keeping the journal feel. Auth is Django
 session auth + CSRF; no tokens in browser storage. The colour theme choice
 persists in localStorage (`mj-color-theme`, default Light Pink).
+
+<p align="center">
+  <img src=".github/images/workflow.svg" alt="Mood Journal animated workflow diagram" width="100%" />
+</p>
+
+<p align="center">
+  <img src=".github/images/demo.svg" alt="Mood Journal animated product demo" width="720" />
+</p>
 
 ## Run the backend
 
