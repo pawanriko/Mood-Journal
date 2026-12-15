@@ -1,5 +1,7 @@
 <h1 align="center">📔 Mood Journal</h1>
 
+<p align="center">🌐 <b><a href="https://mood-journal-m5wq.onrender.com">Live app</a></b> · ✅ 30/30 tests passing</p>
+
 <p align="center"><b>A little journal for every day</b> — log your mood (1–5), add a note and tags, and watch your streaks grow.</p>
 
 <p align="center">
