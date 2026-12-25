@@ -1,6 +1,6 @@
 <h1 align="center">📔 Mood Journal</h1>
 
-<p align="center">🌐 <b><a href="https://mood-journal-m5wq.onrender.com">Live app</a></b> · ✅ 30/30 tests passing</p>
+<p align="center">🌐 <b><a href="https://mood-journal-m5wq.onrender.com">Live app</a></b> · ✅ 34/34 tests passing</p>
 
 <p align="center"><b>A little journal for every day</b> — log your mood (1–5), add a note and tags, and watch your streaks grow.</p>
 
@@ -53,6 +53,7 @@ persists in localStorage (`mj-color-theme`, default Light Pink).
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
+export DJANGO_DEBUG=true  # local dev only; DEBUG defaults to false
 python manage.py migrate
 python manage.py runserver
 ```
@@ -102,7 +103,7 @@ yet; it is 0 when neither today nor yesterday has one.
 ## Tests
 
 ```bash
-python manage.py test
+DJANGO_DEBUG=true python manage.py test
 ```
 
 ## Production build

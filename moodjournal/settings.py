@@ -14,14 +14,25 @@ import os
 from pathlib import Path
 
 import dj_database_url
+from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-SECRET_KEY = os.environ.get(
-    "DJANGO_SECRET_KEY", "django-insecure-dev-only-change-me-in-production"
-)
+# Fail closed: DEBUG is off unless explicitly opted in for local dev
+# (DJANGO_DEBUG=true), and there is no usable SECRET_KEY fallback in
+# production — a missing DJANGO_SECRET_KEY with DEBUG off is a hard
+# startup error rather than silently signing sessions with a known key.
+DEBUG = os.environ.get("DJANGO_DEBUG", "false").lower() in ("1", "true", "yes")
 
-DEBUG = os.environ.get("DJANGO_DEBUG", "true").lower() in ("1", "true", "yes")
+SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "")
+if not SECRET_KEY:
+    if DEBUG:
+        # Local development / tests only; never reachable when DEBUG is off.
+        SECRET_KEY = "django-insecure-dev-only-change-me-in-production"
+    else:
+        raise ImproperlyConfigured(
+            "DJANGO_SECRET_KEY must be set when DJANGO_DEBUG is false."
+        )
 
 ALLOWED_HOSTS = [
     h.strip()
@@ -147,6 +158,22 @@ REST_FRAMEWORK = {
     ],
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "PAGE_SIZE": 50,
+    # Generous ceiling against API abuse; the frontend does not poll, so
+    # normal use stays far below this. Login/signup have their own much
+    # stricter per-IP limits in journal/views.py. UserRateThrottle keys
+    # anonymous requests by IP and authenticated ones by user.
+    "DEFAULT_THROTTLE_CLASSES": [
+        "rest_framework.throttling.UserRateThrottle",
+    ],
+    "DEFAULT_THROTTLE_RATES": {"user": "300/min"},
+}
+
+# Cache backs the login/signup rate limiter (journal/views.py) and DRF
+# throttling. LocMem is per-process, which matches the single gunicorn
+# worker on Render Free; move to a shared cache (e.g. Redis) before
+# running multiple workers, or each worker gets its own counters.
+CACHES = {
+    "default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}
 }
 
 # Session/CSRF cookies: the browser (React) reads the csrftoken cookie and
@@ -166,6 +193,15 @@ CSRF_TRUSTED_ORIGINS = [
 if not DEBUG:
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
+    # Render terminates TLS and forwards the scheme via
+    # SECURE_PROXY_SSL_HEADER (above), so Django can safely force HTTPS
+    # and tell browsers to stick to it. HSTS starts short (1 hour) with
+    # no subdomains/preload; raise SECURE_HSTS_SECONDS once HTTPS is
+    # confirmed stable in production.
+    SECURE_SSL_REDIRECT = True
+    SECURE_HSTS_SECONDS = 3600
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = False
+    SECURE_HSTS_PRELOAD = False
 
 LOGGING = {
     "version": 1,

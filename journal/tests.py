@@ -7,6 +7,7 @@ endpoint, stats (streaks, averages, counts) and the calendar map.
 from datetime import timedelta
 
 from django.contrib.auth import get_user_model
+from django.core.cache import cache
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError
 from django.test import TestCase
@@ -87,6 +88,10 @@ class ModelValidationTests(TestCase):
 
 class AuthTests(TestCase):
     def setUp(self):
+        # Rate-limit counters live in the cache and would otherwise
+        # leak between test classes (same client IP).
+        cache.clear()
+        self.addCleanup(cache.clear)
         self.client = APIClient()
         self.user = make_user("alice")
 
@@ -146,6 +151,96 @@ class AuthTests(TestCase):
         # Session auth has no WWW-Authenticate challenge, so DRF coerces
         # the 401 into a 403 for anonymous requests (same as /api/entries/).
         self.assertIn(self.client.get("/api/auth/me/").status_code, (401, 403))
+
+
+class AuthSecurityTests(TestCase):
+    """Rate limiting on login/signup and AUTH_PASSWORD_VALIDATORS at
+    signup (previously only min_length=8 was enforced)."""
+
+    def setUp(self):
+        cache.clear()
+        self.addCleanup(cache.clear)
+        self.client = APIClient()
+        self.user = make_user("alice")
+
+    def _bad_login(self):
+        return self.client.post(
+            "/api/auth/login/",
+            {"username": "alice", "password": "wrongpass"},
+            format="json",
+        )
+
+    def test_login_rate_limited_after_10_attempts(self):
+        for attempt in range(10):
+            with self.subTest(attempt=attempt + 1):
+                self.assertEqual(self._bad_login().status_code, 400)
+        response = self._bad_login()
+        self.assertEqual(response.status_code, 429)
+        self.assertEqual(response.headers["Retry-After"], "60")
+
+    def test_successful_login_clears_rate_limit_counter(self):
+        for _ in range(9):
+            self.assertEqual(self._bad_login().status_code, 400)
+        ok = self.client.post(
+            "/api/auth/login/",
+            {"username": "alice", "password": "testpass123"},
+            format="json",
+        )
+        self.assertEqual(ok.status_code, 200)
+        # Counter was cleared: a fresh run of 10 bad attempts is
+        # allowed before the limit bites again.
+        for _ in range(10):
+            self.assertEqual(self._bad_login().status_code, 400)
+        self.assertEqual(self._bad_login().status_code, 429)
+
+    def test_signup_rate_limited_after_5_attempts(self):
+        for i in range(5):
+            response = self.client.post(
+                "/api/auth/signup/",
+                {
+                    "username": f"newuser{i}",
+                    "email": f"newuser{i}@example.com",
+                    "password": "Str0ng!Passw0rd#42",
+                },
+                format="json",
+            )
+            self.assertEqual(response.status_code, 201, response.data)
+        response = self.client.post(
+            "/api/auth/signup/",
+            {
+                "username": "newuser5",
+                "email": "newuser5@example.com",
+                "password": "Str0ng!Passw0rd#42",
+            },
+            format="json",
+        )
+        self.assertEqual(response.status_code, 429)
+        self.assertEqual(response.headers["Retry-After"], "60")
+        self.assertFalse(User.objects.filter(username="newuser5").exists())
+
+    def test_signup_rejects_weak_passwords(self):
+        # Each of these is >= 8 chars, so all passed the old
+        # min_length-only check.
+        for username, password in [
+            ("dave", "password"),  # too common
+            ("alexander", "alexander1"),  # too similar to username
+            ("erin", "84736251"),  # entirely numeric
+        ]:
+            with self.subTest(username=username):
+                response = self.client.post(
+                    "/api/auth/signup/",
+                    {
+                        "username": username,
+                        "email": f"{username}@example.com",
+                        "password": password,
+                    },
+                    format="json",
+                )
+                self.assertEqual(response.status_code, 400)
+                self.assertIn("password", response.data)
+                self.assertFalse(
+                    User.objects.filter(username=username).exists()
+                )
 
 
 class EntryApiTests(TestCase):

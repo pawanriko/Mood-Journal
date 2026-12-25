@@ -4,6 +4,7 @@ at the API, not just in the Django admin.
 """
 
 from django.contrib.auth import get_user_model
+from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
 
@@ -48,6 +49,23 @@ class RegisterSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = ["username", "email", "password"]
+
+    def validate(self, attrs):
+        # Enforce AUTH_PASSWORD_VALIDATORS (common/numeric/similarity/
+        # length), not just min_length. The unsaved candidate carries
+        # username/email so the similarity validator can check against
+        # them.
+        candidate = User(
+            username=attrs.get("username", ""),
+            email=attrs.get("email", ""),
+        )
+        try:
+            validate_password(attrs["password"], user=candidate)
+        except DjangoValidationError as exc:
+            raise serializers.ValidationError(
+                {"password": list(exc.messages)}
+            )
+        return attrs
 
     def create(self, validated_data):
         return User.objects.create_user(
